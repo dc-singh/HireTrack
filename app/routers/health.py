@@ -5,4 +5,4 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health")
 def health_check():
-    return {"status":"ok", "service":"hiretrack", "env":"development"}
+    return {"Status":"OK", "Service":"hiretrack", "Env":"Development"}
