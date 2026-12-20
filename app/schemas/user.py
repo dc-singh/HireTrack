@@ -13,7 +13,7 @@ class UserOut(BaseModel):
     id: int
     email: EmailStr
     full_name: str
-    create_at: datetime
+    created_at: datetime
 
 class Token(BaseModel):
     access_token: str
