@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     environment: str = "Development"
     api_v1_prefix: str = "/api/v1"
 
-    database_url: str = "postgresql+psycopg2://postgres:root@localhost:5432/Backend_db"
+    database_url: str = ""
     secret_key: str = ""
     access_token_expire_minutes: int = 30
 
