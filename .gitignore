@@ -5,3 +5,4 @@ __pycache__/
 HireTrack Screenshots/
 .pytest_cache/
 .vscode/
+!.env.example
