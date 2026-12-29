@@ -1,3 +1,6 @@
+[![tests](https://github.com/dc-singh/HireTrack/actions/workflows/tests.yml/badge.svg)](https://github.com/dc-singh/HireTrack/actions/workflows/tests.yml)
+
+
 # HireTrack
 
 A multi-tenant job-application tracker API built with FastAPI, PostgreSQL and SQLAlchemy 2.0.
