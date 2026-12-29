@@ -1,6 +1,6 @@
 from datetime import datetime, date
 from enum import Enum
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 
@@ -17,11 +17,19 @@ class ApplicationCreate(BaseModel):
     source: str = Field(default="Other", max_length=50)
     applied_on: date
     notes: str | None = Field(default=None, max_length=500)
-
 class ApplicationUpdate(BaseModel):
+    company_name: str | None = Field(default=None, min_length=1, max_length=120)
+    role_title: str | None = Field(default=None, min_length=1, max_length=120)
+    source: str | None = Field(default=None, max_length=50)
+    applied_on: date | None = None
     status: ApplicationStatus | None = None
     notes: str | None = Field(default=None, max_length=500)
 
+    @model_validator(mode="after")
+    def require_at_least_one_field(self):
+        if not self.model_fields_set:
+            raise ValueError("At least one field must be provided")
+        return self
 
 class ApplicationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

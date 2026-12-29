@@ -68,8 +68,15 @@ def update_application(
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Application not found")
+    
+    NON_NULLABLE_FIELDS = {"company_name", "role_title", "source", "applied_on", "status"}
+
     for field, value in payload.model_dump(exclude_unset=True).items():
+        if value is None and field in NON_NULLABLE_FIELDS:
+            raise HTTPException(status_code=422, detail=f"{field} cannot be null")
         setattr(row, field, value)
+
+
     db.commit()
     db.refresh(row)
     return row
