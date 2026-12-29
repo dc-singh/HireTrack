@@ -1,8 +1,9 @@
 from app.schemas.application import (
-	ApplicationCreate,
-	ApplicationOut,
-	ApplicationStatus,
-	ApplicationUpdate,
+    ApplicationCreate,
+    ApplicationOut,
+    ApplicationStatus,
+    ApplicationUpdate,
+    StatusChangeOut,
 )
 from app.schemas.user import Token, UserCreate, UserOut
 

@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
 from app.database.db import get_db
-from app.models import Application, User
-from app.schemas import ApplicationCreate, ApplicationOut, ApplicationUpdate
+from app.models import Application, StatusChange, User
+from app.schemas import ApplicationCreate, ApplicationOut, ApplicationUpdate, StatusChangeOut
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -18,6 +18,12 @@ def create_application(
 ):
     app_row = Application(user_id=user.id, **payload.model_dump())
     db.add(app_row)
+    db.flush()                   
+    db.add(StatusChange(
+        application_id=app_row.id,
+        from_status=None,
+        to_status=app_row.status,
+    ))
     db.commit()
     db.refresh(app_row)
     return app_row
@@ -68,16 +74,28 @@ def update_application(
     )
     if row is None:
         raise HTTPException(status_code=404, detail="Application not found")
-    
+
     NON_NULLABLE_FIELDS = {"company_name", "role_title", "source", "applied_on", "status"}
+
+    old_status = row.status                                   # ← (1) BEFORE the loop
 
     for field, value in payload.model_dump(exclude_unset=True).items():
         if value is None and field in NON_NULLABLE_FIELDS:
             raise HTTPException(status_code=422, detail=f"{field} cannot be null")
         setattr(row, field, value)
 
+    if "status" in payload.model_fields_set and payload.status is not None:   # ← (2) AFTER the loop
+        new_status = payload.status.value
+        if new_status != old_status:
+            db.add(
+                StatusChange(
+                    application_id=row.id,
+                    from_status=old_status,
+                    to_status=new_status,
+                )
+            )
 
-    db.commit()
+    db.commit()                                               # ← (3) history commits with the update
     db.refresh(row)
     return row
 
@@ -99,3 +117,25 @@ def delete_application(
     db.delete(row)
     db.commit()
     return None
+
+
+@router.get("/{application_id}/timeline", response_model=list[StatusChangeOut])
+def application_timeline(
+    application_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    row = db.scalar(
+        select(Application).where(
+            Application.id == application_id,
+            Application.user_id == user.id,
+        )
+    )
+    if row is None:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    return db.scalars(
+        select(StatusChange)
+        .where(StatusChange.application_id == application_id)
+        .order_by(StatusChange.changed_at, StatusChange.id)
+    ).all()

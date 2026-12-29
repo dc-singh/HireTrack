@@ -17,6 +17,8 @@ class ApplicationCreate(BaseModel):
     source: str = Field(default="Other", max_length=50)
     applied_on: date
     notes: str | None = Field(default=None, max_length=500)
+
+
 class ApplicationUpdate(BaseModel):
     company_name: str | None = Field(default=None, min_length=1, max_length=120)
     role_title: str | None = Field(default=None, min_length=1, max_length=120)
@@ -42,3 +44,10 @@ class ApplicationOut(BaseModel):
     applied_on: date
     notes: str | None
     created_at: datetime
+
+class StatusChangeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    from_status: str | None
+    to_status: str
+    changed_at: datetime
