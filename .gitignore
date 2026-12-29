@@ -1,8 +1,23 @@
-venv/,
-.env 
-.env.* 
-__pycache__/
-HireTrack Screenshots/
-.pytest_cache/
-.vscode/
+# environment and secrets
+.env
+.env.*
 !.env.example
+
+# python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# local artifacts
+*.log
+HireTrack Screenshots/
