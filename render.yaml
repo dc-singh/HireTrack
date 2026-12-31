@@ -1,0 +1,29 @@
+# Drop this file at the root of https://github.com/dc-singh/HireTrack
+# Then in Render Dashboard: New -> Blueprint -> Connect your repo -> Apply
+services:
+  - type: web
+    name: hiretrack-api
+    runtime: python
+    region: oregon          # keep the same region as the database below
+    plan: free
+    pythonVersion: "3.13"
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /ready
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true   # Render generates a random 256-bit secret once
+      - key: DATABASE_URL
+        fromDatabase:
+          name: hiretrack-db
+          property: connectionString
+
+databases:
+  - name: hiretrack-db
+    plan: free
+    region: oregon
+    databaseName: hiretrack
+    user: hiretrack
+    postgresMajorVersion: "16"
