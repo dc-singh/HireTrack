@@ -6,11 +6,12 @@ services:
     runtime: python
     region: oregon          # keep the same region as the database below
     plan: free
-    pythonVersion: "3.15"
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /ready
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"      # fully qualified; matches your GitHub Actions CI
       - key: ENVIRONMENT
         value: production
       - key: SECRET_KEY
