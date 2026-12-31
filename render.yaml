@@ -6,7 +6,7 @@ services:
     runtime: python
     region: oregon          # keep the same region as the database below
     plan: free
-    pythonVersion: "3.13"
+    pythonVersion: "3.15"
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /ready
